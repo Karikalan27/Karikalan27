@@ -87,8 +87,10 @@ export function toSentences(lines) {
     if (open && words(open.text).length) out.push(open);
     open = null;
   };
+  // Automatic captions have no punctuation. Cut those into readable pieces instead.
+  const unpunctuated = lines.length > 5 && lines.filter((l) => /[.!?…,]/.test(l.text)).length / lines.length < 0.2;
   for (const { t, text } of lines) {
-    if (open && t - open.last > 8) close();
+    if (open && (t - open.last > 8 || (unpunctuated && words(open.text).length >= 12))) close();
     for (const row of cleanLine(text).split('\n')) {
       const newSpeaker = /^\s*[-–‐]\s*/.test(row);
       if (newSpeaker) close();
@@ -245,6 +247,45 @@ export function analyze(lines) {
   };
 }
 
+/** Dictionary form, plural and meaning for a word the learner saved by hand. */
+export function lookup(raw) {
+  const text = raw.trim().replace(/^[^\p{L}]+|[^\p{L}]+$/gu, '');
+  const word = text.replace(/^(der|die|das|den|dem|ein|eine|einen)\s+(?=\S+$)/i, '');
+  const low = word.toLowerCase();
+  const noun = nounForms.get(word) || nounForms.get(low[0]?.toUpperCase() + low.slice(1));
+  const other = verbLookup.get(low) || adjLookup.get(low);
+  const phrase = phraseList.find((p) => p.word.toLowerCase() === low);
+  const hit = (word !== low && noun) || other || noun || phrase || (word !== low && !/\s/.test(word) && guessNoun(word));
+  const { re, ...entry } = hit || { word: text };
+  return { en: '', ...entry };
+}
+
+/** Combines the notes of several films, videos and texts into one notebook. */
+export function mergeNotes(notes) {
+  const sections = new Map(), grammar = new Map();
+  for (const { name, data } of notes) {
+    for (const { title, items } of data.vocabulary) {
+      const section = sections.get(title) || sections.set(title, new Map()).get(title);
+      for (const item of items) {
+        const old = section.get(item.word);
+        section.set(item.word, old ? { ...old, count: old.count + item.count } : { ...item, from: name });
+      }
+    }
+    for (const g of data.grammar) {
+      const old = grammar.get(g.title);
+      grammar.set(g.title, { ...g, examples: [...(old?.examples || []), ...g.examples] });
+    }
+  }
+  const order = [...Object.keys(NOUNS).map((t) => `Nomen: ${t}`), 'Verben', 'Adjektive & Adverbien', 'Verben mit Präposition',
+    'Redemittel & feste Ausdrücke', 'Weitere Nomen', 'Weitere Wörter', 'Großgeschrieben: Nomen oder Namen'];
+  return {
+    german: true,
+    sentences: notes.flatMap((n) => n.data.sentences),
+    vocabulary: order.filter((t) => sections.has(t)).map((title) => ({ title, items: [...sections.get(title).values()].sort((a, b) => b.count - a.count || a.word.localeCompare(b.word, 'de')) })),
+    grammar: GRAMMAR.filter(([t]) => grammar.has(t)).map(([t]) => grammar.get(t)),
+  };
+}
+
 /* ---------- import and export ---------- */
 
 /** Reads .srt / .vtt files, or plain pasted text. */
@@ -272,7 +313,7 @@ export function toMarkdown(title, data, translations = {}) {
     out.push(`### ${s.title}`, '');
     for (const i of s.items) {
       const en = tr(i.word, i.en);
-      out.push(`- **${i.word}**${i.plural ? ` (Pl. ${i.plural})` : ''}${en ? `: ${en}` : ''}${i.note ? ` _(${i.note})_` : ''}`, `  - ${i.example}`);
+      out.push(`- **${i.word}**${i.plural ? ` (Pl. ${i.plural})` : ''}${en ? `: ${en}` : ''}${i.note ? ` _(${i.note})_` : ''}`, ...(i.example ? [`  - ${i.example}`] : []));
     }
     out.push('');
   }

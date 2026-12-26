@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyze, parseSubtitles, toSentences, toMarkdown } from '../extension/analyze.js';
+import { analyze, lookup, mergeNotes, parseSubtitles, toSentences, toMarkdown } from '../extension/analyze.js';
 import { SAMPLE } from '../extension/sample.js';
 
 const data = analyze(parseSubtitles(SAMPLE));
@@ -65,4 +65,26 @@ test('notes export as headings and bullets', () => {
   const md = toMarkdown('Test', data);
   assert.match(md, /^# Test/);
   assert.match(md, /### Verben\n\n- \*\*/);
+});
+
+test('automatic captions without punctuation are cut into readable pieces', () => {
+  const lines = Array.from({ length: 12 }, (_, i) => ({ t: i * 3, text: 'ich gehe heute mit meinem Bruder' }));
+  assert.ok(toSentences(lines.map((l, i) => ({ ...l, text: `${l.text} ${'abcdefghijkl'[i]}` }))).every((s) => s.text.split(' ').length <= 20));
+});
+
+test('saved words are looked up in their dictionary form', () => {
+  assert.equal(lookup('Wohnungen').word, 'die Wohnung');
+  assert.equal(lookup('die Wohnung,').word, 'die Wohnung');
+  assert.equal(lookup('verloren').word, 'verlieren');
+  assert.equal(lookup('Keine Ahnung').en, 'no idea');
+  assert.deepEqual(lookup('Quatsch'), { en: '', word: 'Quatsch' });
+  assert.equal(lookup('...').word, '');
+});
+
+test('several sources become one notebook', () => {
+  const merged = mergeNotes([{ name: 'A', data: one('Wo ist der Schlüssel?') }, { name: 'B', data: one('Der Schlüssel ist weg, weil ich ihn verloren habe.') }]);
+  const key = merged.vocabulary.flatMap((s) => s.items).find((i) => i.word === 'der Schlüssel');
+  assert.deepEqual([key.count, key.from], [2, 'A']);
+  assert.equal(merged.sentences.length, 2);
+  assert.ok(grammar(merged, 'Nebensätze').length);
 });

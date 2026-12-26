@@ -1,12 +1,15 @@
 {
   "manifest_version": 3,
   "name": "FilmDeutsch B1",
-  "version": "1.0.0",
-  "description": "Collects the German subtitles shown while you watch Netflix and sorts them into B1 study notes.",
-  "permissions": ["storage", "unlimitedStorage"],
+  "version": "2.0.0",
+  "description": "Learn German for the B1 exam from Netflix, YouTube and any web page, in one notebook.",
+  "permissions": ["storage", "unlimitedStorage", "contextMenus", "activeTab", "scripting"],
   "background": { "service_worker": "background.js" },
-  "action": { "default_title": "Open my B1 study notes" },
+  "action": { "default_title": "Open my B1 notebook" },
+  "commands": {
+    "save-word": { "suggested_key": { "default": "Alt+Shift+G" }, "description": "Save the selected German text" }
+  },
   "content_scripts": [
-    { "matches": ["https://www.netflix.com/*"], "js": ["capture.js"], "run_at": "document_idle" }
+    { "matches": ["https://www.netflix.com/*", "https://www.youtube.com/*"], "js": ["capture.js"], "run_at": "document_idle" }
   ]
 }
