@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FilmDeutsch B1</title>
+<link rel="stylesheet" href="study.css">
+</head>
+<body>
+<header class="bar">
+  <strong>FilmDeutsch B1</strong>
+  <select id="films" aria-label="Choose a film"></select>
+  <label><input type="checkbox" id="capture"> Collect subtitles while I watch</label>
+  <button id="add">Add subtitles by hand</button>
+</header>
+
+<div class="layout">
+  <nav id="toc" aria-label="Sections"></nav>
+  <main>
+    <section id="empty" hidden>
+      <h1>No films yet</h1>
+      <ol>
+        <li>Open a German film on Netflix in this browser.</li>
+        <li>Under “Audio &amp; Subtitles”, choose <b>German subtitles</b>.</li>
+        <li>Watch as usual. Each subtitle is saved here as it appears.</li>
+      </ol>
+      <button id="sample">Try it with a practice scene</button>
+    </section>
+    <article id="film" hidden>
+      <h1 id="title"></h1>
+      <p id="summary"></p>
+      <p id="warning" class="warning" hidden>These subtitles don’t look German. Choose German subtitles in the Netflix player, or the lists below won’t be useful.</p>
+      <div class="actions">
+        <button id="cards" class="main">Practise flashcards</button>
+        <button id="translate">Add English translations</button>
+        <button id="markdown">Download notes</button>
+        <button id="print">Print or save as PDF</button>
+        <button id="rename">Rename</button>
+        <button id="delete">Delete film</button>
+      </div>
+      <p id="status" role="status"></p>
+      <div id="notes"></div>
+    </article>
+  </main>
+</div>
+
+<dialog id="importer">
+  <form method="dialog">
+    <h2>Add subtitles by hand</h2>
+    <p>Choose an .srt or .vtt file, or paste German text.</p>
+    <label>Film name <input id="import-title" required></label>
+    <label>Subtitle file <input id="import-file" type="file" accept=".srt,.vtt,.txt"></label>
+    <label>Text <textarea id="import-text" rows="9" required></textarea></label>
+    <div class="actions"><button class="main" value="save">Save</button><button value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<dialog id="trainer">
+  <p id="card-count"></p>
+  <h2 id="card-word" lang="de"></h2>
+  <div id="card-back" hidden><p id="card-en"></p><p id="card-example" lang="de"></p></div>
+  <div class="actions">
+    <button id="card-show" class="main">Show answer</button>
+    <button id="card-known" class="main" hidden>I knew it</button>
+    <button id="card-again" hidden>Ask me again</button>
+    <button id="card-close">Close</button>
+  </div>
+</dialog>
+<script type="module" src="study.js"></script>
+</body>
+</html>

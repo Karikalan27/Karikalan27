@@ -1,0 +1,9 @@
+{
+  "name": "film-deutsch-b1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/analyze.test.js",
+    "test:browser": "node test/browser.mjs"
+  }
+}
