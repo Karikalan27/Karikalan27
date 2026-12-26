@@ -1,9 +1,0 @@
-{
-  "name": "film-deutsch-b1",
-  "private": true,
-  "type": "module",
-  "scripts": {
-    "test": "node --test test/*.test.js",
-    "test:browser": "node test/capture.mjs && node test/study.mjs"
-  }
-}
