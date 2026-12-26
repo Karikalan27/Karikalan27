@@ -8,7 +8,8 @@
   const filmId = () => location.pathname.match(/\/watch\/(\d+)/)?.[1];
 
   function visibleSubtitle() {
-    return [...document.querySelectorAll('.player-timedtext-text-container')]
+    const boxes = document.querySelectorAll('.player-timedtext-text-container');
+    return [...(boxes.length ? boxes : document.querySelectorAll('.player-timedtext'))]
       .map((el) => el.innerText.trim())
       .filter(Boolean)
       .join('\n');

@@ -41,7 +41,7 @@ You can also add an `.srt` or `.vtt` file, or paste text.
 - Translations use Chrome's built-in translator, which needs a recent desktop
   Chrome and a one-time download.
 - If Netflix changes its player, capture may stop. The place to fix is
-  `.player-timedtext-text-container` in `extension/capture.js`.
+  `visibleSubtitle` in `extension/capture.js`.
 - It reads subtitle text only, never video or audio. Everything stays in your
   browser. Film dialogue is copyrighted, so keep the notes for your own study.
 

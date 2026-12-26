@@ -33,6 +33,9 @@ assert.equal((await worker.evaluate(() => chrome.storage.local.get('film:123')))
 
 await show('Das ist eine gute Idee.');
 await study.waitForFunction(() => document.querySelector('#notes').textContent.includes('die Idee'));
+// Still works if Netflix renames the inner subtitle box.
+await player.evaluate(() => { document.querySelector('.player-timedtext').innerHTML = '<div><span>Wo ist der Koffer?</span></div>'; });
+await study.waitForFunction(() => document.querySelector('#notes').textContent.includes('der Koffer'));
 await study.uncheck('#capture');
 await show('Diese Zeile bleibt draußen.');
 await study.waitForTimeout(1300);
